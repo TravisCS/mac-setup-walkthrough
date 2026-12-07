@@ -190,8 +190,8 @@ ul.need li::before{content:"";position:absolute;left:6px;top:20px;width:10px;hei
    ------------------------------------------------------------------ */
 var CONFIG = {
   checkedOn: "December 7, 2026",
-  panesReady: false,
-  paneRepo: "TravisCS/claude-schedule-pane",
+  panesReady: true,
+  paneRepo: "TravisCS/schedule-pane",
   panePlugin: "eta-schedule",
   paneCommand: "/eta",
   facts: {
@@ -405,7 +405,7 @@ var STEPS = [
     worked:"Claude's list shows a tick beside every item you did not skip."
   },
   {
-    id:"panes", short:"Add the side panes", title:"Add the side panes", tag:"need", time:"3 minutes",
+    id:"panes", short:"Add the Schedule pane", title:"Add the Schedule pane", tag:"need", time:"3 minutes",
     picture:"Side panes are small panels that sit beside the chat, like a dashboard beside a steering wheel.",
     why:"The Schedule pane shows what Claude is working on, how far along it is and about when it will finish.",
     html: "PANES_STEPS",
@@ -426,6 +426,8 @@ var STEPS = [
       '<li>Click <b>Add plugin</b> next to <b>'+esc(CONFIG.panePlugin)+'</b>.</li>'+
       '<li>Start a new chat and type <b>'+esc(CONFIG.paneCommand)+'</b>, then press <b>Return</b>.</li>'+
       '</ol>'+
+      '<p class="note">No <b>Add marketplace</b> button? Copy the line below into Claude\'s message box and press <b>Return</b>, then go back to the <b>+</b> and <b>Add plugins</b>.</p>'+
+      '<div class="copybox"><pre>/plugin marketplace add '+esc(CONFIG.paneRepo)+'</pre><button data-copy="/plugin marketplace add '+esc(CONFIG.paneRepo)+'">Copy</button></div>'+
       '<p class="note">To remove the pane later, use the same Plugins menu. <a target="_blank" rel="noopener" href="'+LINKS.pluginHelp+'">Claude\'s own help page on plugins</a></p>';
     s.worked = "A Schedule panel opens beside the chat.";
   } else {
