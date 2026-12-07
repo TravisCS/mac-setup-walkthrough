@@ -228,13 +228,14 @@ var LINKS = {
   appleXcode: "https://developer.apple.com/xcode/",
   node: "https://nodejs.org/",
   gh: "https://cli.github.com/",
+  github: "https://github.com/",
   paneSource: "https://github.com/TravisCS/schedule-pane"
 };
 
 var SAY = {
   tools: "Please install Node and the GitHub command line tool (gh) on my Mac using Homebrew. If the brew command is not found, look for it at /opt/homebrew/bin/brew. If Homebrew is installed but my Mac cannot find it by name, add the one line Homebrew's own instructions give for my .zprofile file, so it is found from now on. When you are done, tell me in plain words whether both are installed and show me their version numbers.",
   sim: "Please open the iPhone Simulator on my Mac and show me a pretend iPhone. If no iPhone Simulator is installed, tell me in plain words what is missing and what I should click to get it.",
-  check: "Please check whether my Mac is set up for Claude projects. Only look. Do not install, update or change anything. Check each item below, then show me a simple list with a tick or a cross for each one, and one plain sentence on what to do about each cross.\n1. Xcode: xcodebuild -version\n2. An iPhone Simulator: xcrun simctl list runtimes should list iOS\n3. Apple command line tools: xcode-select -p and git --version\n4. Python 3: python3 --version\n5. Homebrew: brew --version (if not found, look for /opt/homebrew/bin/brew and /usr/local/bin/brew)\n6. Node: node --version\n7. GitHub tool: gh --version\n8. Apple's stamp: run spctl --assess --type execute -vv on /Applications/Claude.app, on /Applications/Xcode.app and, if it is there, on /Applications/Google Chrome.app, and tell me who Apple says made each one\nIf a tool is installed but my Mac cannot find it by name, say so in plain words."
+  check: "Please check whether my Mac is set up for Claude projects. Only look. Do not install, update or change anything. Check each item below, then show me a simple list with a tick or a cross for each one, and one plain sentence on what to do about each cross.\n1. Xcode: xcodebuild -version\n2. An iPhone Simulator: xcrun simctl list runtimes should list iOS\n3. Apple command line tools: xcode-select -p and git --version\n4. Python 3: python3 --version\n5. Homebrew: brew --version (if not found, look for /opt/homebrew/bin/brew and /usr/local/bin/brew)\n6. Node: node --version\n7. GitHub tool: gh --version\n8. GitHub sign-in (optional, a cross here is fine if I skipped that step): gh auth status\n9. Apple's stamp: run spctl --assess --type execute -vv on /Applications/Claude.app, on /Applications/Xcode.app and, if it is there, on /Applications/Google Chrome.app, and tell me who Apple says made each one\nIf a tool is installed but my Mac cannot find it by name, say so in plain words."
 };
 
 function f(k){ return CONFIG.facts[k]; }
@@ -357,6 +358,26 @@ var STEPS = [
       '<li>Claude asks your permission before it runs something. Expect it to ask to run <b>brew install node</b> and <b>brew install gh</b>, and maybe to add one line to a file named <b>.zprofile</b>, which tells your Mac where Homebrew lives. Say yes to those. If it asks for anything else, ask the person who sent you this page. It tells you when it is done.</li>'+
       '</ol>',
     worked:"Claude answers with two version numbers, one for Node and one for gh."
+  },
+  {
+    id:"github", short:"A free GitHub account", title:"Make a free GitHub account and sign in", tag:"nice", time:"10 minutes",
+    real:{ maker:"GitHub, a website owned by Microsoft.", stamp:"Nothing is installed in this step, so there is no Apple stamp to check. Before you type a password, look at the address bar of your browser. It should start with github.com." },
+    picture:"GitHub is like a free online filing cabinet for projects. It can also show a page you made to the whole world.",
+    why:"You need it only when you want to put your own pages online, or keep a copy of a project there. You do not need it to add the Schedule pane. You can skip this and come back later.",
+    html:
+      '<ol class="do">'+
+      '<li>Click the button below. On GitHub\'s page, click <b>Sign up</b> at the top and make a free account. You choose the username and the password yourself. GitHub emails you a code to prove the email is yours. If you already have a GitHub account, go straight to the next line.</li>'+
+      '<li>Open <b>Terminal</b> the same way as before: hold <b>Command</b> and press <b>Space</b>, type <b>Terminal</b> and press <b>Return</b>.</li>'+
+      '<li>Click <b>Copy</b> below, click inside the Terminal window, hold <b>Command</b> and press <b>V</b>, then press <b>Return</b>.'+
+        '<div class="copybox"><pre>gh auth login --hostname github.com --git-protocol https --web</pre><button data-copy="gh auth login --hostname github.com --git-protocol https --web">Copy</button></div></li>'+
+      '<li>Terminal shows a short one-time code, eight letters and numbers with a dash in the middle. Press <b>Return</b> and your browser opens a GitHub page.</li>'+
+      '<li>On that page, sign in if it asks, type the code, click <b>Continue</b>, then click the green <b>Authorize</b> button.</li>'+
+      '<li>Go back to the Terminal window and read its last lines.</li>'+
+      '</ol>'+
+      '<a class="go" target="_blank" rel="noopener" href="'+LINKS.github+'">Open GitHub</a>'+
+      '<p class="note">Type your GitHub password only on <b>github.com</b>. Never give it to Claude or paste it into a chat. This step is built so Claude never sees it.</p>',
+    worked:"Terminal says Logged in as, followed by your GitHub username.",
+    skip:true
   },
   {
     id:"chrome", short:"Chrome and Claude in Chrome", title:"Add Chrome and Claude in Chrome", tag:"nice", time:"5 minutes",
