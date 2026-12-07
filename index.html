@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mac Setup Walkthrough</title>
+<style>
+:root{
+  --bg:#f5f5f7; --card:#ffffff; --ink:#1d1d1f; --soft:#6e6e73; --line:#d2d2d7;
+  --blue:#0071e3; --blue-ink:#ffffff; --green:#1e8e3e; --amber:#b25e00;
+  --chip:#eef0f3; --code:#f2f2f4; --shadow:0 1px 3px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#111113; --card:#1c1c1e; --ink:#f5f5f7; --soft:#a1a1a6; --line:#3a3a3c;
+    --blue:#2997ff; --blue-ink:#00121f; --green:#32d15d; --amber:#ffb340;
+    --chip:#2c2c2e; --code:#2a2a2d; --shadow:0 1px 3px rgba(0,0,0,.5);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font:18px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--blue)}
+.top{
+  position:sticky; top:0; z-index:5; background:var(--bg);
+  border-bottom:1px solid var(--line); padding:14px 24px 12px;
+}
+.top-row{display:flex;align-items:baseline;justify-content:space-between;gap:16px;max-width:1120px;margin:0 auto}
+.brand{font-weight:700;font-size:20px}
+.count{color:var(--soft);font-size:16px;white-space:nowrap}
+.bar{max-width:1120px;margin:10px auto 0;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar > i{display:block;height:100%;width:0;background:var(--green);border-radius:4px;transition:width .35s ease}
+.banner{
+  max-width:1120px;margin:16px auto 0;padding:14px 18px;border-radius:12px;
+  background:var(--card);border:1px solid var(--amber);display:flex;gap:14px;align-items:center;flex-wrap:wrap
+}
+.banner[hidden]{display:none}
+.banner b{color:var(--amber)}
+.wrap{max-width:1120px;margin:0 auto;padding:24px;display:grid;grid-template-columns:300px 1fr;gap:24px;align-items:start}
+.list{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:10px;position:sticky;top:92px}
+.list h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin:8px 10px 6px;font-weight:600}
+.item{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  background:none;border:0;border-radius:10px;padding:10px;font-size:16px;line-height:1.3
+}
+.item:hover{background:var(--chip)}
+.item[aria-current="step"]{background:var(--chip);font-weight:600}
+.dot{
+  flex:0 0 26px;height:26px;border-radius:50%;border:2px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--soft);font-weight:600
+}
+.item.done .dot{background:var(--green);border-color:var(--green);color:#fff}
+.item.skipped .dot{border-style:dashed;border-color:var(--amber);color:var(--amber)}
+.dot svg{width:14px;height:14px}
+.stage{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:36px 40px 28px;min-height:420px}
+.chip{display:inline-block;background:var(--chip);border-radius:20px;padding:4px 14px;font-size:14px;font-weight:600;color:var(--soft);margin-right:8px}
+.chip.need{color:var(--green)}
+.chip.iphone{color:var(--blue)}
+.chip.nice{color:var(--amber)}
+h1{font-size:34px;line-height:1.15;margin:14px 0 10px;letter-spacing:-.01em}
+.picture{font-size:20px;color:var(--ink);margin:0 0 6px}
+.why{color:var(--soft);margin:0 0 18px}
+ol.do{margin:18px 0 8px;padding:0;list-style:none;counter-reset:n}
+ol.do > li{counter-increment:n;position:relative;padding:10px 0 10px 52px;border-top:1px solid var(--line)}
+ol.do > li:first-child{border-top:0}
+ol.do > li::before{
+  content:counter(n);position:absolute;left:0;top:9px;width:34px;height:34px;border-radius:50%;
+  background:var(--chip);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px
+}
+ul.need{margin:14px 0;padding:0;list-style:none}
+ul.need li{padding:10px 0 10px 34px;border-top:1px solid var(--line);position:relative}
+ul.need li:first-child{border-top:0}
+ul.need li::before{content:"";position:absolute;left:6px;top:20px;width:10px;height:10px;border-radius:50%;background:var(--blue)}
+.go{
+  display:inline-block;margin:10px 12px 6px 0;padding:14px 26px;border-radius:14px;border:0;
+  background:var(--blue);color:var(--blue-ink);font-weight:600;font-size:18px;text-decoration:none
+}
+.go:hover{filter:brightness(1.08)}
+.go.second{background:var(--chip);color:var(--ink)}
+.copybox{
+  margin:10px 0 6px;border:1px solid var(--line);border-radius:12px;background:var(--code);
+  display:flex;gap:12px;align-items:stretch;overflow:hidden
+}
+.copybox pre{
+  flex:1;margin:0;padding:14px 16px;white-space:pre-wrap;word-break:break-word;
+  font:15px/1.5 ui-monospace,"SF Mono",Menlo,monospace;-webkit-user-select:all;user-select:all
+}
+.copybox.say pre{font:17px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.copybox button{
+  flex:0 0 auto;border:0;border-left:1px solid var(--line);background:none;padding:0 20px;
+  font-weight:600;color:var(--blue);min-width:104px
+}
+.copybox button:hover{background:var(--chip)}
+.worked{
+  margin:20px 0 4px;padding:14px 18px;border-radius:12px;background:var(--chip);
+}
+.worked b{color:var(--green)}
+.note{color:var(--soft);font-size:16px;margin:12px 0 0}
+.nav{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:28px;padding-top:20px;border-top:1px solid var(--line);flex-wrap:wrap}
+.nav .left,.nav .right{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.btn{padding:13px 22px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.btn:hover{background:var(--chip)}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn.primary:hover{filter:brightness(1.08);background:var(--green)}
+.btn.plain{border-color:transparent;color:var(--soft);font-weight:500}
+.btn[disabled]{opacity:.4;cursor:default}
+.sum{margin:14px 0;padding:0;list-style:none}
+.sum li{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.sum li:first-child{border-top:0}
+.sum .state{margin-left:auto;font-size:15px;font-weight:600}
+.sum .state.ok{color:var(--green)}
+.sum .state.skip{color:var(--amber)}
+.sum .state.todo{color:var(--soft)}
+.foot{max-width:1120px;margin:0 auto;padding:0 24px 40px;color:var(--soft);font-size:14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.foot button{background:none;border:0;color:var(--soft);text-decoration:underline;font-size:14px;padding:0}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* Alert box in the style of an iPhone alert */
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+.veil[hidden]{display:none}
+.alert{width:300px;max-width:100%;background:var(--card);border-radius:16px;overflow:hidden;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.alert .txt{padding:22px 18px 18px}
+.alert h3{margin:0 0 6px;font-size:18px;font-weight:700}
+.alert p{margin:0;color:var(--soft);font-size:15px;line-height:1.4}
+.alert .acts{display:flex;border-top:1px solid var(--line)}
+.alert .acts button{flex:1;border:0;background:none;padding:13px 8px;font-size:17px;color:var(--blue)}
+.alert .acts button + button{border-left:1px solid var(--line)}
+.alert .acts button.strong{font-weight:700}
+.alert .acts button.danger{color:#d70015}
+.alert .acts button:hover{background:var(--chip)}
+
+@media (max-width:860px){
+  .wrap{grid-template-columns:1fr;padding:16px}
+  .list{position:static;order:2}
+  .stage{padding:26px 22px 22px}
+  h1{font-size:28px}
+  .copybox{flex-direction:column}
+  .copybox button{border-left:0;border-top:1px solid var(--line);padding:12px 20px}
+  ol.do > li{padding-left:46px}
+}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="top-row">
+    <div class="brand">Mac Setup Walkthrough</div>
+    <div class="count" id="count" aria-live="polite"></div>
+  </div>
+  <div class="bar" role="progressbar" aria-label="Steps finished" aria-valuemin="0" id="bar"><i id="barfill"></i></div>
+</div>
+
+<div class="banner" id="notmac" hidden>
+  <span><b>This is not the Mac.</b> Open this page on the Mac you want to set up. The buttons only work there.</span>
+  <button class="btn" id="copylink">Copy the link</button>
+</div>
+
+<div class="wrap">
+  <nav class="list" aria-label="All steps">
+    <h2>All steps</h2>
+    <div id="list"></div>
+  </nav>
+  <main class="stage" id="stage" tabindex="-1"></main>
+</div>
+
+<div class="foot">
+  <span id="checked"></span>
+  <button id="reset">Start over</button>
+</div>
+
+<div class="veil" id="veil" hidden>
+  <div class="alert" role="alertdialog" aria-modal="true" aria-labelledby="alt" aria-describedby="alm">
+    <div class="txt"><h3 id="alt"></h3><p id="alm"></p></div>
+    <div class="acts" id="ala"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ------------------------------------------------------------------
+   Settings the page owner can change.
+   panesReady: set to true once the side pane address below is public.
+   ------------------------------------------------------------------ */
+var CONFIG = {
+  checkedOn: "December 7, 2026",
+  panesReady: false,
+  paneRepo: "TravisCS/claude-schedule-pane",
+  panePlugin: "eta-schedule",
+  paneCommand: "/eta",
+  facts: {
+    macNeeded: "It needs an Apple chip (M1 or newer) and macOS 26.6 or newer, because that is what Xcode asks for.",
+    freeSpace: "About 25 GB free is a safe amount. Xcode is a 3.1 GB download, and the iPhone part was about 7 GB on our Mac.",
+    xcodeSize: "It is a 3.1 GB download, so it can take a while.",
+    claudePrice: "$20 a month"
+  }
+};
+
+var LINKS = {
+  xcode: "https://apps.apple.com/us/app/xcode/id497799835",
+  pricing: "https://claude.com/pricing",
+  claudeDownload: "https://claude.com/download",
+  cltHelp: "https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/",
+  brew: "https://brew.sh/",
+  brewPkg: "https://github.com/Homebrew/brew/releases/latest/download/Homebrew.pkg",
+  xcodeParts: "https://developer.apple.com/documentation/xcode/downloading-and-installing-additional-xcode-components",
+  python: "https://www.python.org/downloads/",
+  chrome: "https://www.google.com/chrome/",
+  claudeInChrome: "https://support.claude.com/en/articles/12012173-get-started-with-claude-in-chrome",
+  devApp: "https://apps.apple.com/us/app/apple-developer/id640199958",
+  testflight: "https://apps.apple.com/us/app/testflight/id899247664",
+  pluginHelp: "https://code.claude.com/docs/en/plugins/install"
+};
+
+var SAY = {
+  tools: "Please install Node and the GitHub command line tool (gh) on my Mac using Homebrew. If the brew command is not found, look for it at /opt/homebrew/bin/brew. If Homebrew is installed but my Mac cannot find it by name, add the one line Homebrew's own instructions give for my .zprofile file, so it is found from now on. When you are done, tell me in plain words whether both are installed and show me their version numbers.",
+  sim: "Please open the iPhone Simulator on my Mac and show me a pretend iPhone. If no iPhone Simulator is installed, tell me in plain words what is missing and what I should click to get it.",
+  check: "Please check whether my Mac is set up for Claude projects. Only look. Do not install, update or change anything. Check each item below, then show me a simple list with a tick or a cross for each one, and one plain sentence on what to do about each cross.\n1. Xcode: xcodebuild -version\n2. An iPhone Simulator: xcrun simctl list runtimes should list iOS\n3. Apple command line tools: xcode-select -p and git --version\n4. Python 3: python3 --version\n5. Homebrew: brew --version (if not found, look for /opt/homebrew/bin/brew and /usr/local/bin/brew)\n6. Node: node --version\n7. GitHub tool: gh --version\nIf a tool is installed but my Mac cannot find it by name, say so in plain words."
+};
+
+function f(k){ return CONFIG.facts[k]; }
+
+/* Each step: id, short (list name), title, tag, time, picture, why, html (body), worked, skip */
+var STEPS = [
+  {
+    id:"start", short:"Before you start", title:"Before you start", tag:"need", time:"2 minutes",
+    picture:"This page sets up a Mac the way ours is set up, one small step at a time.",
+    why:"Here is what to have on hand. Nothing on this page installs by itself: every button opens an official page, and you do the clicking.",
+    html:
+      '<ul class="need">'+
+      '<li><b>A Mac.</b> '+f("macNeeded")+' To check yours: click the Apple menu at the top left, then <b>About This Mac</b>.</li>'+
+      '<li><b>Free space.</b> '+f("freeSpace")+'</li>'+
+      '<li><b>Your Apple Account.</b> The one you use for the App Store. It is free.</li>'+
+      '<li><b>A paid Claude plan.</b> Step 3 covers it. Claude Pro is '+f("claudePrice")+'.</li>'+
+      '<li><b>Time.</b> One to two hours, and most of that is waiting for one big download.</li>'+
+      '</ul>'+
+      '<p class="note">Your place is saved on this Mac. You can close this page and come back later.</p>',
+    next:"Start"
+  },
+  {
+    id:"xcode", short:"Start the Xcode download", title:"Start the Xcode download", tag:"iphone", time:"3 minutes, then a long wait",
+    picture:"Xcode is Apple's free toolbox for making iPhone and Mac apps.",
+    why:"Claude uses the tools inside it to build and run apps for you. You will not have to learn Xcode. It is the longest download, so we start it first, like putting the big pot on to boil.",
+    html:
+      '<ol class="do">'+
+      '<li>Click the blue button below. Xcode\'s page opens. If your browser asks to open the App Store, click <b>Allow</b>.</li>'+
+      '<li>Click <b>Get</b>, then <b>Install</b>. Type your Apple Account password if it asks.</li>'+
+      '<li>Leave it downloading and come back here for the next step. '+f("xcodeSize")+'</li>'+
+      '</ol>'+
+      '<a class="go" target="_blank" rel="noopener" href="'+LINKS.xcode+'">Open Xcode in the App Store</a>',
+    worked:"The App Store button changes to a small circle that fills up as it downloads.",
+    next:"It is downloading, next"
+  },
+  {
+    id:"plan", short:"Get a Claude plan", title:"Get a Claude plan", tag:"need", time:"5 minutes",
+    picture:"The plan is your membership card. Claude Code, the part that does the building, is only on paid plans.",
+    why:"Claude Pro at "+f("claudePrice")+" is the lowest plan that includes it. The Free plan will not work. Paying for a year up front works out to $17 a month. Higher plans work too and allow more use.",
+    html:
+      '<ol class="do">'+
+      '<li>Click the blue button below to open the plans page.</li>'+
+      '<li>Choose <b>Pro</b> (or a higher plan) and sign up. Remember which email you used.</li>'+
+      '</ol>'+
+      '<a class="go" target="_blank" rel="noopener" href="'+LINKS.pricing+'">Open the Claude plans page</a>'+
+      '<p class="note">Already have Pro or higher? Then this step is done.</p>',
+    worked:"You get an email receipt from Anthropic for your plan."
+  },
+  {
+    id:"claude", short:"Install the Claude app", title:"Install the Claude app", tag:"need", time:"5 minutes",
+    picture:"The Claude desktop app is the workshop. All the work happens inside it.",
+    why:"This is the app you download, not the claude.ai website and not the phone app. Claude Code is already inside it, so there is nothing else to add.",
+    html:
+      '<ol class="do">'+
+      '<li>Click the blue button below and download Claude for Mac.</li>'+
+      '<li>Open the file that downloads and follow what it says. Then open <b>Claude</b> from your Applications folder.</li>'+
+      '<li>Sign in with the same email you used for your plan.</li>'+
+      '<li>Click <b>Code</b> at the top of the sidebar.</li>'+
+      '</ol>'+
+      '<a class="go" target="_blank" rel="noopener" href="'+LINKS.claudeDownload+'">Open the Claude download page</a>',
+    worked:"Under Code you see a message box to type in, with no note asking you to upgrade. If it asks you to upgrade, the account you signed in with is not on Pro or higher yet."
+  },
+  {
+    id:"clt", short:"Apple command line tools", title:"Add Apple's command line tools", tag:"need", time:"10 minutes",
+    picture:"These are small behind-the-scenes tools from Apple. You never open them yourself.",
+    why:"Claude uses them to fetch and save project files. They are free.",
+    html:
+      '<ol class="do">'+
+      '<li>Hold <b>Command</b> and press <b>Space</b>. Type <b>Terminal</b> and press <b>Return</b>. A plain window opens.</li>'+
+      '<li>Click <b>Copy</b> below, click inside the Terminal window, hold <b>Command</b> and press <b>V</b>, then press <b>Return</b>.'+
+        '<div class="copybox"><pre>xcode-select --install</pre><button data-copy="xcode-select --install">Copy</button></div></li>'+
+      '<li>A box pops up. Click <b>Install</b>, then <b>Agree</b>. When it finishes, click <b>Done</b>.</li>'+
+      '</ol>'+
+      '<p class="note">If Terminal says the tools are already installed, that is good news: this step is done. <a target="_blank" rel="noopener" href="'+LINKS.cltHelp+'">Apple\'s own instructions</a></p>',
+    worked:"The pop-up box says the software was installed."
+  },
+  {
+    id:"brew", short:"Install Homebrew", title:"Install Homebrew", tag:"need", time:"10 minutes",
+    picture:"Homebrew is like an app store for free developer tools, except you type instead of click.",
+    why:"Once it is on your Mac, Claude can fetch other free tools for you, so you do not have to hunt for them.",
+    html:
+      '<ol class="do">'+
+      '<li>Click the blue button below. A file named <b>Homebrew.pkg</b> downloads. This is Homebrew\'s own installer.</li>'+
+      '<li>Open the file. Click <b>Continue</b> until you reach <b>Install</b>, click it, and type your Mac password.</li>'+
+      '<li>Click <b>Close</b> when it says it is finished.</li>'+
+      '</ol>'+
+      '<a class="go" target="_blank" rel="noopener" href="'+LINKS.brewPkg+'">Download the Homebrew installer</a>'+
+      '<p class="note">Do the command line tools step before this one. <a target="_blank" rel="noopener" href="'+LINKS.brew+'">Homebrew\'s own page</a></p>',
+    worked:"The installer says the installation was successful. Claude finishes setting up Homebrew for you in the step named Your first job for Claude."
+  },
+  {
+    id:"python", short:"Install Python", title:"Install Python", tag:"nice", time:"5 minutes",
+    picture:"Python is the language Claude writes small helper programs in, like ones that sort a list or check links.",
+    why:"Apple's tools from the earlier step already include a basic Python, so you can skip this. The newer one from python.org is what we use and it avoids a few snags.",
+    html:
+      '<ol class="do">'+
+      '<li>Click the blue button below, then click the <b>Download Python</b> button on that page.</li>'+
+      '<li>Open the file that downloads. Click <b>Continue</b> until you reach <b>Install</b>, then click it and type your Mac password.</li>'+
+      '<li>A folder named Python opens at the end. In it, double-click <b>Install Certificates.command</b>. This lets Python reach secure websites. Close the window it opens when it says it is done.</li>'+
+      '</ol>'+
+      '<a class="go" target="_blank" rel="noopener" href="'+LINKS.python+'">Open the Python download page</a>',
+    worked:"The installer says the installation was successful.",
+    skip:true
+  },
+  {
+    id:"tools", short:"Let Claude add two tools", title:"Your first job for Claude: add two tools", tag:"need", time:"5 minutes",
+    picture:"From here on, Claude can do the installing. You ask in plain words and it does the typing.",
+    why:"The two tools are Node, which runs the small programs behind web pages, and the GitHub tool, which lets Claude put pages online.",
+    html:
+      '<ol class="do">'+
+      '<li>Open the <b>Claude</b> app and click <b>Code</b> at the top of the sidebar. If it asks for a folder, click <b>Open folder</b> and choose your <b>Documents</b> folder.</li>'+
+      '<li>Click <b>Copy</b> below, paste it into Claude\'s message box and press <b>Return</b>.'+
+        '<div class="copybox say"><pre>'+esc(SAY.tools)+'</pre><button data-copy-key="tools">Copy</button></div></li>'+
+      '<li>Claude may ask your permission before it runs something. Say yes. It tells you when it is done.</li>'+
+      '</ol>',
+    worked:"Claude answers with two version numbers, one for Node and one for gh."
+  },
+  {
+    id:"chrome", short:"Chrome and Claude in Chrome", title:"Add Chrome and Claude in Chrome", tag:"nice", time:"5 minutes",
+    picture:"Claude in Chrome lets Claude use a web browser the way you would: open pages, click and read.",
+    why:"We use it when a job needs a website you are signed in to. It is included with Pro and higher plans. You can skip this and add it later.",
+    html:
+      '<ol class="do">'+
+      '<li>If you do not have Google Chrome, click the first button below and install it.</li>'+
+      '<li>Click the second button and follow Claude\'s own steps to add Claude in Chrome.</li>'+
+      '</ol>'+
+      '<a class="go second" target="_blank" rel="noopener" href="'+LINKS.chrome+'">Get Google Chrome</a>'+
+      '<a class="go" target="_blank" rel="noopener" href="'+LINKS.claudeInChrome+'">Open the Claude in Chrome steps</a>',
+    worked:"A small Claude icon shows at the top right of Chrome.",
+    skip:true
+  },
+  {
+    id:"xcodeopen", short:"Open Xcode the first time", title:"Open Xcode the first time", tag:"iphone", time:"5 minutes, then another wait",
+    picture:"Xcode needs to be opened once so it can finish setting itself up and fetch the iPhone parts.",
+    why:"Wait for the Xcode download from step 2 to finish before you do this one.",
+    html:
+      '<ol class="do">'+
+      '<li>Open <b>Xcode</b> from your Applications folder. If it asks you to agree to a license, click <b>Agree</b>, and type your Mac password if it asks.</li>'+
+      '<li>If a sheet appears asking which platforms you want, tick <b>iOS</b> and click <b>Install</b>.</li>'+
+      '<li>If no sheet appeared: in the menu bar click <b>Xcode</b>, then <b>Settings</b>. Click <b>Components</b> in the sidebar, then click <b>Get</b> next to <b>iOS</b>.</li>'+
+      '<li>Let it download. You can go on with other steps while you wait.</li>'+
+      '</ol>'+
+      '<p class="note">Is Xcode still downloading? Click any other step in the list and come back to this one later. <a target="_blank" rel="noopener" href="'+LINKS.xcodeParts+'">Apple\'s own instructions</a></p>',
+    worked:"The Get button beside iOS goes away when the download is finished. The next step is the real test."
+  },
+  {
+    id:"sim", short:"Try the pretend iPhone", title:"Try the pretend iPhone", tag:"iphone", time:"3 minutes",
+    picture:"The Simulator is a pretend iPhone on your Mac screen. You can try an app on it without a real phone.",
+    why:"Claude opens it for you, the same way it will when it builds an app.",
+    html:
+      '<ol class="do">'+
+      '<li>In the <b>Claude</b> app, under <b>Code</b>, click <b>Copy</b> below, paste it into the message box and press <b>Return</b>.'+
+        '<div class="copybox say"><pre>'+esc(SAY.sim)+'</pre><button data-copy-key="sim">Copy</button></div></li>'+
+      '<li>If Claude asks for permission to use the Simulator, say yes.</li>'+
+      '</ol>',
+    worked:"A picture of an iPhone home screen appears, in Claude or in its own window."
+  },
+  {
+    id:"extras", short:"Two optional Apple apps", title:"Two optional Apple apps", tag:"nice", time:"3 minutes",
+    picture:"These two free apps from Apple are handy later, when you want an app on a real iPhone.",
+    why:"You do not need them to build or try apps on the pretend iPhone. Apple also sells a developer membership for $99 a year. Nothing on this page asks for it.",
+    html:
+      '<ul class="need">'+
+      '<li><b>TestFlight.</b> How people try an app on their own iPhone before it is in the App Store.</li>'+
+      '<li><b>Apple Developer.</b> Apple\'s news, videos and account page for people who make apps.</li>'+
+      '</ul>'+
+      '<a class="go second" target="_blank" rel="noopener" href="'+LINKS.testflight+'">Open TestFlight in the App Store</a>'+
+      '<a class="go second" target="_blank" rel="noopener" href="'+LINKS.devApp+'">Open Apple Developer in the App Store</a>',
+    skip:true
+  },
+  {
+    id:"check", short:"Have Claude check your Mac", title:"Have Claude check your Mac", tag:"need", time:"3 minutes",
+    picture:"This page cannot see inside your Mac, but Claude can. Ask it to look everything over.",
+    why:"Claude only looks. It does not install or change anything in this step.",
+    html:
+      '<ol class="do">'+
+      '<li>In the <b>Claude</b> app, under <b>Code</b>, click <b>Copy</b> below, paste it into the message box and press <b>Return</b>.'+
+        '<div class="copybox say"><pre>'+esc(SAY.check)+'</pre><button data-copy-key="check">Copy</button></div></li>'+
+      '<li>Read Claude\'s list. For each cross, go back to that step in the list on this page, or just ask Claude to help you fix it.</li>'+
+      '</ol>',
+    worked:"Claude's list shows a tick beside every item you did not skip."
+  },
+  {
+    id:"panes", short:"Add the side panes", title:"Add the side panes", tag:"need", time:"3 minutes",
+    picture:"Side panes are small panels that sit beside the chat, like a dashboard beside a steering wheel.",
+    why:"The Schedule pane shows what Claude is working on, how far along it is and about when it will finish.",
+    html: "PANES_STEPS",
+    worked:"PANES_WORKED",
+    next:"Finish"
+  }
+];
+
+/* Parts that depend on settings */
+(function fill(){
+  var s = byId("panes");
+  if (CONFIG.panesReady){
+    s.html =
+      '<ol class="do">'+
+      '<li>In the <b>Claude</b> app, under <b>Code</b>, click the <b>+</b> next to the message box.</li>'+
+      '<li>Choose <b>Add plugins</b> (it may say <b>Plugins</b>), then <b>Add marketplace</b>. Click <b>Copy</b> below and paste it in.'+
+        '<div class="copybox"><pre>'+esc(CONFIG.paneRepo)+'</pre><button data-copy="'+esc(CONFIG.paneRepo)+'">Copy</button></div></li>'+
+      '<li>Click <b>Add plugin</b> next to <b>'+esc(CONFIG.panePlugin)+'</b>.</li>'+
+      '<li>Start a new chat and type <b>'+esc(CONFIG.paneCommand)+'</b>, then press <b>Return</b>.</li>'+
+      '</ol>'+
+      '<p class="note">To remove the pane later, use the same Plugins menu. <a target="_blank" rel="noopener" href="'+LINKS.pluginHelp+'">Claude\'s own help page on plugins</a></p>';
+    s.worked = "A Schedule panel opens beside the chat.";
+  } else {
+    s.html =
+      '<p>This last part is not switched on yet. The person who sent you this page will tell you when it is ready, and this step will then show the three clicks to add it.</p>'+
+      '<p class="note">Everything before this step works without it. You are set up.</p>';
+    s.worked = "";
+    s.skip = true;
+  }
+})();
+
+/* ---------- state ---------- */
+var KEY = "macSetupWalkthroughV1";
+var state = { at:0, done:{}, skipped:{}, finished:false };
+function load(){
+  try{
+    var raw = window.localStorage.getItem(KEY);
+    if (raw){
+      var o = JSON.parse(raw);
+      if (o && typeof o === "object"){
+        state.at = Math.max(0, Math.min(STEPS.length-1, o.at|0));
+        state.done = o.done || {};
+        state.skipped = o.skipped || {};
+        state.finished = !!o.finished;
+      }
+    }
+  }catch(e){}
+}
+function save(){
+  try{ window.localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+}
+
+/* ---------- helpers ---------- */
+function $(id){ return document.getElementById(id); }
+function byId(id){ for (var i=0;i<STEPS.length;i++) if (STEPS[i].id===id) return STEPS[i]; return null; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+var TICK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var TAGS = { need:"Needed", iphone:"For iPhone apps", nice:"Nice to have" };
+
+function showAlert(title, msg, buttons){
+  $("alt").textContent = title;
+  $("alm").textContent = msg;
+  var box = $("ala"); box.innerHTML = "";
+  var last = document.activeElement;
+  function close(){ $("veil").hidden = true; document.removeEventListener("keydown", onKey, true); if (last && last.focus) last.focus(); }
+  function onKey(e){ if (e.key === "Escape"){ e.preventDefault(); close(); } }
+  (buttons || [{label:"OK", strong:true}]).forEach(function(b){
+    var el = document.createElement("button");
+    el.textContent = b.label;
+    if (b.strong) el.className = "strong";
+    if (b.danger) el.className = "danger";
+    el.addEventListener("click", function(){ close(); if (b.run) b.run(); });
+    box.appendChild(el);
+  });
+  $("veil").hidden = false;
+  document.addEventListener("keydown", onKey, true);
+  var safe = box.querySelector("button:not(.danger)") || box.querySelector("button");
+  safe.focus();
+}
+
+function copyText(text, btn){
+  function ok(){
+    if (!btn) return;
+    var old = btn.textContent; btn.textContent = "Copied";
+    setTimeout(function(){ btn.textContent = old; }, 1600);
+  }
+  function fallback(){
+    try{
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly","");
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var good = document.execCommand("copy");
+      document.body.removeChild(ta);
+      if (good){ ok(); return; }
+    }catch(e){}
+    showAlert("Could Not Copy", "Your browser blocked copying. Click the grey box to select the words, then hold Command and press C.");
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(ok, fallback);
+  } else { fallback(); }
+}
+
+/* ---------- drawing ---------- */
+function countDone(){
+  var n = 0;
+  STEPS.forEach(function(s){ if (state.done[s.id] || state.skipped[s.id]) n++; });
+  return n;
+}
+function drawTop(){
+  var n = countDone();
+  $("count").textContent = state.finished ? "All steps visited" : ("Step " + (state.at+1) + " of " + STEPS.length);
+  $("barfill").style.width = Math.round(100*n/STEPS.length) + "%";
+  $("bar").setAttribute("aria-valuemax", STEPS.length);
+  $("bar").setAttribute("aria-valuenow", n);
+}
+function drawList(){
+  var box = $("list"); box.innerHTML = "";
+  STEPS.forEach(function(s, i){
+    var b = document.createElement("button");
+    b.className = "item" + (state.done[s.id] ? " done" : "") + (state.skipped[s.id] ? " skipped" : "");
+    if (!state.finished && i === state.at) b.setAttribute("aria-current","step");
+    var label = s.short + (state.done[s.id] ? " (done)" : state.skipped[s.id] ? " (skipped)" : "");
+    b.setAttribute("aria-label", "Step " + (i+1) + ": " + label);
+    b.innerHTML = '<span class="dot">' + (state.done[s.id] ? TICK : (i+1)) + '</span><span>' + esc(s.short) + '</span>';
+    b.addEventListener("click", function(){ state.at = i; state.finished = false; save(); draw(true); });
+    box.appendChild(b);
+  });
+}
+function drawStep(){
+  var s = STEPS[state.at];
+  var last = state.at === STEPS.length-1;
+  var h = '';
+  h += '<span class="chip '+s.tag+'">'+TAGS[s.tag]+'</span><span class="chip">About '+esc(s.time)+'</span>';
+  h += '<h1>'+esc(s.title)+'</h1>';
+  h += '<p class="picture">'+esc(s.picture)+'</p>';
+  h += '<p class="why">'+esc(s.why)+'</p>';
+  h += s.html;
+  if (s.worked) h += '<div class="worked"><b>How to tell it worked:</b> '+esc(s.worked)+'</div>';
+  h += '<div class="nav"><div class="left">';
+  h += '<button class="btn" id="back"'+(state.at===0?' disabled':'')+'>Back</button>';
+  h += '</div><div class="right">';
+  if (s.skip) h += '<button class="btn plain" id="skip">Skip for now</button>';
+  h += '<button class="btn primary" id="next">'+esc(s.next || (last ? "Finish" : "Done, next step"))+'</button>';
+  h += '</div></div>';
+  $("stage").innerHTML = h;
+  $("back").addEventListener("click", function(){ if (state.at>0){ state.at--; save(); draw(true); } });
+  $("next").addEventListener("click", function(){ state.done[s.id] = true; delete state.skipped[s.id]; advance(); });
+  if (s.skip) $("skip").addEventListener("click", function(){ state.skipped[s.id] = true; delete state.done[s.id]; advance(); });
+  wireCopy();
+}
+function advance(){
+  if (state.at < STEPS.length-1){ state.at++; } else { state.finished = true; }
+  save(); draw(true);
+}
+function drawFinish(){
+  var left = STEPS.filter(function(s){ return !state.done[s.id]; });
+  var h = '';
+  h += '<span class="chip need">'+(left.length ? "Almost there" : "All done")+'</span>';
+  h += '<h1>'+(left.length ? "You reached the end" : "Your Mac is set up")+'</h1>';
+  h += '<p class="picture">'+(left.length
+        ? "Some steps were skipped or not marked done. Click any of them to go back. Skipped steps can stay skipped."
+        : "Every step is marked done. You can close this page.")+'</p>';
+  h += '<ul class="sum">';
+  STEPS.forEach(function(s, i){
+    var st = state.done[s.id] ? ["ok","Done"] : state.skipped[s.id] ? ["skip","Skipped"] : ["todo","Not done yet"];
+    h += '<li><button class="btn plain" data-go="'+i+'" style="padding:6px 10px;color:inherit">'+(i+1)+'. '+esc(s.short)+'</button><span class="state '+st[0]+'">'+st[1]+'</span></li>';
+  });
+  h += '</ul>';
+  h += '<div class="nav"><div class="left"><button class="btn" id="back">Back</button></div><div class="right"></div></div>';
+  $("stage").innerHTML = h;
+  $("back").addEventListener("click", function(){ state.finished = false; save(); draw(true); });
+  Array.prototype.forEach.call($("stage").querySelectorAll("[data-go]"), function(b){
+    b.addEventListener("click", function(){ state.at = +b.getAttribute("data-go"); state.finished = false; save(); draw(true); });
+  });
+}
+function wireCopy(){
+  Array.prototype.forEach.call($("stage").querySelectorAll("[data-copy],[data-copy-key]"), function(b){
+    b.addEventListener("click", function(){
+      var k = b.getAttribute("data-copy-key");
+      copyText(k ? SAY[k] : b.getAttribute("data-copy"), b);
+    });
+  });
+}
+function draw(moveFocus){
+  drawTop(); drawList();
+  if (state.finished) drawFinish(); else drawStep();
+  if (moveFocus){ window.scrollTo(0,0); $("stage").focus({preventScroll:true}); }
+}
+
+/* ---------- start ---------- */
+$("checked").textContent = "Links and steps checked on " + CONFIG.checkedOn + ". Every button opens an official page.";
+$("reset").addEventListener("click", function(){
+  showAlert("Start Over?", "This clears the ticks on this page. It does not remove anything from your Mac.", [
+    {label:"Cancel"},
+    {label:"Start Over", danger:true, run:function(){ state = {at:0, done:{}, skipped:{}, finished:false}; save(); draw(true); }}
+  ]);
+});
+var isMac = /Mac/i.test(navigator.platform || "") && !(navigator.maxTouchPoints > 1);
+if (!isMac){
+  $("notmac").hidden = false;
+  $("copylink").addEventListener("click", function(){ copyText(location.href, $("copylink")); });
+}
+load();
+draw(false);
+})();
+</script>
+</body>
+</html>
